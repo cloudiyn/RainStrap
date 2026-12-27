@@ -39,6 +39,7 @@ namespace RainIME
         private readonly object stateLock = new object();
         private Thread thread;
         private volatile bool stopping;
+        private volatile bool finished;
         private volatile bool robloxRunning;
         private bool forceCloseRequested;
         private int requestedRemembered = -1;
@@ -65,6 +66,7 @@ namespace RainIME
 
         internal int LauncherPid { get { return launcherPid; } }
         internal bool RobloxRunning { get { return robloxRunning; } }
+        internal bool HasStopped { get { return finished; } }
 
         internal void Start()
         {
@@ -171,6 +173,7 @@ namespace RainIME
             robloxRunning = false;
             Publish(clock.ElapsedMilliseconds);
             Log.Write(logPath, "worker stopped");
+            finished = true;
         }
 
         private void ApplyPending()

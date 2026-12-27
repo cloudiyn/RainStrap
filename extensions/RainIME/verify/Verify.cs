@@ -646,7 +646,15 @@ namespace RainIME
                 File.WriteAllText(path, "{\"Enabled\":false,\"RememberedChinese\":false}", new UTF8Encoding(false));
                 File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(3));
                 ExtensionSettings external = again.ReloadIfChanged();
-                Check(external != null && external.Enabled == false && external.RememberedChinese == false, "外部修改设置文件后重新加载");
+                Check(external != null && external.Enabled == false && external.RememberedChinese == false &&
+                    external.OpenOnChatKeys && external.OpenOnTextCursorClick && external.OpenOnChatZoneClick && external.ClickThenShift &&
+                    external.ChatZoneWidth == 176 && external.ChatZoneHeight == 72,
+                    "外部修改设置文件后重新加载，缺失字段保留默认值（部分字段的设置文件不会把触发方式全部关掉）");
+                File.WriteAllText(path, "{\"Enabled\":false,\"UnknownKey\":123,\"ChatZoneHeight\":80}", new UTF8Encoding(false));
+                File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(4));
+                ExtensionSettings mixed = again.ReloadIfChanged();
+                Check(mixed != null && mixed.Enabled == false && mixed.ChatZoneHeight == 80 && mixed.RememberedChinese && mixed.OpenOnChatKeys,
+                    "忽略未知字段并保留已知字段");
                 File.WriteAllText(path, "{broken", new UTF8Encoding(false));
                 File.SetLastWriteTimeUtc(path, DateTime.UtcNow.AddSeconds(6));
                 again.ReloadIfChanged();

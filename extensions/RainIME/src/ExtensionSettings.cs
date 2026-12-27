@@ -77,9 +77,46 @@ namespace RainIME
         }
     }
 
-    /// <summary>Thread-safe settings file owner shared by the UI and the guard worker.</summary>
+    /// <summary>
+    /// Thread-safe settings file owner shared by the UI and the guard worker.
+    /// </summary>
     internal sealed class SettingsManager
     {
+        /// <summary>
+        /// Nullable mirror of <see cref="ExtensionSettings"/>. A settings file written by hand or
+        /// by a RainStrap extension master control may only contain a subset of the fields (or
+        /// unrelated keys); missing fields keep their defaults instead of becoming false / 0.
+        /// </summary>
+        [DataContract]
+        private sealed class SettingsFile
+        {
+            [DataMember(Name = "Enabled")] public bool? Enabled { get; set; }
+            [DataMember(Name = "OpenOnChatKeys")] public bool? OpenOnChatKeys { get; set; }
+            [DataMember(Name = "OpenOnTextCursorClick")] public bool? OpenOnTextCursorClick { get; set; }
+            [DataMember(Name = "OpenOnChatZoneClick")] public bool? OpenOnChatZoneClick { get; set; }
+            [DataMember(Name = "ClickThenShift")] public bool? ClickThenShift { get; set; }
+            [DataMember(Name = "RememberedChinese")] public bool? RememberedChinese { get; set; }
+            [DataMember(Name = "ChatZoneWidth")] public int? ChatZoneWidth { get; set; }
+            [DataMember(Name = "ChatZoneHeight")] public int? ChatZoneHeight { get; set; }
+            [DataMember(Name = "ClickThenShiftMs")] public int? ClickThenShiftMs { get; set; }
+
+            internal ExtensionSettings ToSettings()
+            {
+                var value = new ExtensionSettings();
+                if (Enabled.HasValue) value.Enabled = Enabled.Value;
+                if (OpenOnChatKeys.HasValue) value.OpenOnChatKeys = OpenOnChatKeys.Value;
+                if (OpenOnTextCursorClick.HasValue) value.OpenOnTextCursorClick = OpenOnTextCursorClick.Value;
+                if (OpenOnChatZoneClick.HasValue) value.OpenOnChatZoneClick = OpenOnChatZoneClick.Value;
+                if (ClickThenShift.HasValue) value.ClickThenShift = ClickThenShift.Value;
+                if (RememberedChinese.HasValue) value.RememberedChinese = RememberedChinese.Value;
+                if (ChatZoneWidth.HasValue) value.ChatZoneWidth = ChatZoneWidth.Value;
+                if (ChatZoneHeight.HasValue) value.ChatZoneHeight = ChatZoneHeight.Value;
+                if (ClickThenShiftMs.HasValue) value.ClickThenShiftMs = ClickThenShiftMs.Value;
+                value.Normalize();
+                return value;
+            }
+        }
+
         private readonly object sync = new object();
         private readonly string path;
         private readonly string logPath;
@@ -139,15 +176,14 @@ namespace RainIME
                     if (info.Length > 0 && info.Length <= 65536)
                     {
                         byte[] data = File.ReadAllBytes(path);
-                        var serializer = new DataContractJsonSerializer(typeof(ExtensionSettings));
+                        var serializer = new DataContractJsonSerializer(typeof(SettingsFile));
                         using (var stream = new MemoryStream(data))
                         {
-                            var loaded = serializer.ReadObject(stream) as ExtensionSettings;
+                            var loaded = serializer.ReadObject(stream) as SettingsFile;
                             if (loaded != null)
                             {
-                                loaded.Normalize();
                                 loadedWriteUtc = info.LastWriteTimeUtc;
-                                return loaded;
+                                return loaded.ToSettings();
                             }
                         }
                     }

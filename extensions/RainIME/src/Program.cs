@@ -76,6 +76,7 @@ namespace RainIME
         private void Poll()
         {
             if (exiting) return;
+            if (worker.HasStopped) { Exit(); return; }
             try
             {
                 ExtensionSettings current = settings.Get();
