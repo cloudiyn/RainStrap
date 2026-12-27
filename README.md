@@ -17,6 +17,10 @@ RainStrap 是由 Qyuki_QAQ 开发的 Windows Roblox 启动器。
 
 FFlag 设置和编辑器共用工作台，画质和 FFlags 共用配置读写。共享实现只收录一次。
 
+## 扩展
+
+- [RainIME](extensions/RainIME)：Roblox 输入法修复扩展。独立 EXE，安装到 `RainStrapData\Expand\RainIME`，只在呼出游戏内聊天框或输入框时打开系统输入法并记住中英文模式，其余时间自动关闭输入法。
+
 公开模块采用 [GNU GPL v3](LICENSE)，第三方代码按各自的许可使用。详见[许可与致谢](THIRD-PARTY-NOTICES.md)。旧版本的发布记录与原有许可保持不变。
 
 RainStrap 由社区独立开发，与 Roblox Corporation 无隶属关系。
